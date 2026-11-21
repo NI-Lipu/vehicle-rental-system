@@ -30,6 +30,26 @@ const getAllUsers = async (req: Request, res: Response) => {
     }
 }
 
+//Get single user
+const getSingleUser= async (req:Request, res: Response)=>{
+    const id=req.params.userId;
+    console.log(id);
+    try{
+        const result= await userService.getSingleUser(id);
+        return res.status(200).json({
+            success: true,
+            message : "User retrieved successfully",
+            data: result
+        })
+    }catch(err:any){
+        return res.status(400).json({
+            success:false,
+            message: err.message
+        })
+    }
+    
+}
+
 //Update users
 const updateUsers = async (req: Request, res: Response) => {
     const id = req.params.userId;
@@ -70,6 +90,7 @@ const deleteUsers = async (req: Request, res: Response) => {
 
 export const userController = {
     getAllUsers,
+    getSingleUser,
     updateUsers,
     deleteUsers
 

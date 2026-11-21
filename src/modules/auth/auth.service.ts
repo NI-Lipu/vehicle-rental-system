@@ -34,7 +34,7 @@ const signIn = async (email: string, password: string) => {
         SELECT * FROM users
         WHERE email=$1`,
         [email],
-    );
+    );   
     if ((result.rowCount === 0)) {
         throw new Error("Invalid email of password");
     };

@@ -7,6 +7,9 @@ const router = Router();
 //Get all users
 router.get('/', auth('admin'), userController.getAllUsers);
 
+//Get single user
+router.get('/:userId', auth('admin', 'customer'), userController.getSingleUser)
+
 //Update users
 router.put('/:userId', auth('admin', 'customer'), userController.updateUsers)
 
