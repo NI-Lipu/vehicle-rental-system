@@ -51,10 +51,17 @@ const updateVehicle = async (payload: Record<string, unknown>, id: string) => {
   return result;
 }
 
+//Delete Vehicle
+const deleteVehicle = async (id: string) => {
+    const result = await pool.query(`DELETE FROM vehicles WHERE id=$1`, [id]);
+    return result;
+}
+
 
 export const vehicleService = {
   createVehicle,
   getVehicle,
   getSingleVehicle,
-  updateVehicle
+  updateVehicle,
+  deleteVehicle
 };

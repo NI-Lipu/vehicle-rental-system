@@ -90,10 +90,36 @@ const updateVehicle = async (req: Request, res: Response) => {
         })
     }
 }
+//Delete Vehicle
+const deleteVehicle = async (req: Request, res: Response) => {
+    try {
+        const ex = await vehicleService.getSingleVehicle(req.params.vehicleId as string);
+        if (ex.rows.length === 0) {
+            return res.status(404).json({
+                success: false,
+                message: "Vehicle not found"
+            })
+        }
+        const result = await vehicleService.deleteVehicle(req.params.vehicleId as string);
+        return res.status(200).json({
+            success: true,
+            message: "Vehicle deleted",
+        })
+
+    } catch (err: any) {
+        console.error("Error delete vehicle:", err);
+        return res.status(500).json({
+            success: false,
+            message: "Error delete vehicle",
+            error: err.message
+        })
+    }
+}
 
 export const vehicleController = {
   createVehicle,
   getVehicle,
   getSingleVehicle,
-  updateVehicle
+  updateVehicle,
+  deleteVehicle
 };
