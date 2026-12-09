@@ -3,6 +3,7 @@ import initDB from "./config/db";
 import { authRoutes } from "./modules/auth/auth.routes";
 import { userRouter } from "./modules/user/user.routes";
 import { vehicleRouter } from "./modules/vehicle/vehicle.routes";
+import { bookingRouter } from "./modules/booking/booking.route";
 
 const app = express();
 
@@ -24,5 +25,8 @@ app.use("/api/v1/users", userRouter);
 
 //Vehicle Route
 app.use("/api/v1/vehicles", vehicleRouter);
+
+//Booking Route
+app.use("/api/v1/bookings", bookingRouter)
 
 export default app;
