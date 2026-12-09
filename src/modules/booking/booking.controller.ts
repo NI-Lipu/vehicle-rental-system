@@ -34,6 +34,36 @@ const createBooking = async (req: Request, res: Response) => {
     }
 }
 
+//Get Bookings
+const getBookings = async (req: Request, res: Response) => {
+    try {
+        const result = await bookingService.getBookings(req.user as any);
+
+        if (result.rows.length === 0) {
+            res.status(404).json({
+                success: null,
+                message: "No booking found"
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            message:
+                req.user!.role === "admin" ? "Bookings retrieved successfully"
+                    : "Your bookings retrieved successfully",
+            data: result.rows
+        });
+    }
+    catch (err: any) {
+        return res.status(400).json({
+            success: false,
+            message: "Invalid Information",
+            error: err.message
+        });
+    }
+}
+
 export const bookingController = {
     createBooking,
+    getBookings
 }

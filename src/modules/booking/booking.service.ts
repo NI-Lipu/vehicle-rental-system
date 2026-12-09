@@ -91,6 +91,57 @@ const createBooking = async (
 };
 
 
+//Get Bookings
+const getBookings = async (user: { id: number; role: "admin" | "customer" }) => {
+    // Admin: all bookings
+    if (user.role === "admin") {
+        const result = await pool.query(`
+      SELECT 
+        bookings.id,
+        bookings.customer_id,
+        bookings.vehicle_id,
+        bookings.rent_start_date,
+        bookings.rent_end_date,
+        bookings.total_price,
+        bookings.status,
+        users.name AS customer_name,
+        users.email AS customer_email,
+        vehicles.vehicle_name,
+        vehicles.registration_number
+      FROM bookings
+      JOIN users ON users.id = bookings.customer_id
+      JOIN vehicles ON vehicles.id = bookings.vehicle_id
+      ORDER BY bookings.created_at DESC
+    `);
+
+        return result;
+    }
+
+    // Customer: own bookings
+    const result = await pool.query(`
+    SELECT 
+      bookings.id,
+      bookings.vehicle_id,
+      bookings.rent_start_date,
+      bookings.rent_end_date,
+      bookings.total_price,
+      bookings.status,
+      vehicles.vehicle_name,
+      vehicles.registration_number,
+      vehicles.type
+    FROM bookings
+    JOIN vehicles ON vehicles.id = bookings.vehicle_id
+    WHERE bookings.customer_id = $1
+    ORDER BY bookings.created_at DESC
+    `,
+        [user.id]
+    );
+
+    return result;
+};
+
+
 export const bookingService={
-    createBooking
+    createBooking,
+    getBookings
 }
