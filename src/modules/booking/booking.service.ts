@@ -140,8 +140,96 @@ const getBookings = async (user: { id: number; role: "admin" | "customer" }) => 
     return result;
 };
 
+const updateBooking = async (
+    bookingId: string,
+    status: "cancelled" | "returned",
+    user: { id: number; role: "admin" | "customer" }
+) => {
+    const client = await pool.connect();
+
+    try {
+        await client.query("BEGIN");
+
+        // 1. Get booking
+        const bookingResult = await client.query(
+            `SELECT * FROM bookings WHERE id = $1`,
+            [bookingId]
+        );
+
+        if (bookingResult.rows.length === 0) {
+            throw new Error("No booking found");
+        }
+
+        const booking = bookingResult.rows[0];
+
+        // 2. Customer cancel rules
+        if (status === "cancelled") {
+            if (user.role !== "customer") {
+                throw new Error("Only customer can cancel booking");
+            }
+            if (booking.customer_id !== user.id) {
+                throw new Error("Unauthorized cancellation");
+            }
+            if (new Date() >= new Date(booking.rent_start_date)) {
+                throw new Error("Cannot cancel after rental start date");
+            }
+        }
+
+        // 3. Admin return rules
+        if (status === "returned" && user.role !== "admin") {
+            throw new Error("Only admin can return booking");
+        }
+
+        // 4. Update booking
+        const updatedBookingResult = await client.query(
+            `UPDATE bookings
+             SET status = $1
+             WHERE id = $2
+             RETURNING id, customer_id, vehicle_id, rent_start_date,
+             rent_end_date, total_price, status`,
+            [status, bookingId]
+        );
+
+        // 5. Update vehicle
+        let vehicle = null;
+
+        if (status === "cancelled" || status === "returned") {
+            const vehicleResult = await client.query(
+                `UPDATE vehicles
+                 SET availability_status = 'available'
+                 WHERE id = $1
+                 RETURNING availability_status`,
+                [booking.vehicle_id]
+            );
+
+            if (status === "returned") {
+                vehicle = vehicleResult.rows[0];
+            }
+        }
+
+        await client.query("COMMIT");
+
+        // Customer Success Response
+        if (vehicle === null) {
+            return updatedBookingResult.rows[0];
+        }
+        // Admin Success Response
+        return {
+            ...updatedBookingResult.rows[0],
+            vehicle: vehicle
+        };
+
+    } catch (error) {
+        await client.query("ROLLBACK");
+        throw error;
+    } finally {
+        client.release();
+    }
+};
+
 
 export const bookingService={
     createBooking,
-    getBookings
+    getBookings,
+    updateBooking
 }
