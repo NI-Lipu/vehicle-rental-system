@@ -25,14 +25,20 @@ const createVehicle = async (payload: Record<string, unknown>) => {
   );
   return result.rows[0];
 };
-
+//Get all Vehicle
 const getVehicle = async () => {
     const result = await pool.query(`SELECT * FROM vehicles`);
     return result;
 }
+//Get single Vehicle
+const getSingleVehicle = async (id: string) => {
+    const result = await pool.query(`SELECT * FROM vehicles WHERE id=$1`, [id]);
+    return result;
+}
 
-//Get all Vehicle
+
 export const vehicleService = {
   createVehicle,
-  getVehicle
+  getVehicle,
+  getSingleVehicle
 };

@@ -6,5 +6,6 @@ const router = Router();
 
 router.post("/", auth("admin"), vehicleController.createVehicle);
 router.get("/", vehicleController.getVehicle);
+router.get("/:vehicleId", vehicleController.getSingleVehicle);
 
 export const vehicleRouter = router;

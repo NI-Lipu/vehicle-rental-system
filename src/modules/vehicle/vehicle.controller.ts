@@ -39,7 +39,33 @@ const getVehicle = async (req: Request, res: Response) => {
     }
 }
 
+//Get single Vehicle
+const getSingleVehicle = async (req: Request, res: Response) => {
+    try {
+        const result = await vehicleService.getSingleVehicle(req.params.vehicleId as string);
+        if (result.rows.length === 0) {
+            return res.status(404).json({
+                success: false,
+                message: "Vehicle not found."
+            })
+        }
+        return res.status(200).json({
+            success: true,
+            data: result.rows
+        })
+
+    } catch (err: any) {
+        console.error("Error get vehicle:", err);
+        return res.status(500).json({
+            success: false,
+            message: "Error get vehicle",
+            error: err.message
+        })
+    }
+}
+
 export const vehicleController = {
   createVehicle,
-  getVehicle
+  getVehicle,
+  getSingleVehicle
 };
