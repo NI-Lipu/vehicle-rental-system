@@ -20,6 +20,10 @@ var config = {
 var config_default = config;
 
 // src/config/db.ts
+console.log(
+  "Database hostname:",
+  config_default.connection_str ? new URL(config_default.connection_str).hostname : "CONNECTION_STR is MISSING"
+);
 var pool = new Pool({
   connectionString: `${config_default.connection_str}`
 });
@@ -845,12 +849,22 @@ var app = express();
 app.use(express.json());
 db_default();
 app.get("/", (req, res) => {
-  res.send("Hello World!");
+  res.status(200).json({
+    success: true,
+    message: "This is root toute",
+    author: "Niamul Islam Lipu"
+  });
 });
 app.use("/api/v1/auth", authRoutes);
 app.use("/api/v1/users", userRouter);
 app.use("/api/v1/vehicles", vehicleRouter);
 app.use("/api/v1/bookings", bookingRouter);
+app.use((req, res) => {
+  res.status(404).json({
+    success: false,
+    message: `Route not found: ${req.method} ${req.originalUrl}`
+  });
+});
 var app_default = app;
 
 // src/server.ts
@@ -858,4 +872,4 @@ var port = config_default.port;
 app_default.listen(port, () => {
   console.log(`Vehicle rental system listening on port ${port}`);
 });
-//# sourceMappingURL=server.mjs.map
+//# sourceMappingURL=server.js.map
