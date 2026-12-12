@@ -14,7 +14,11 @@ app.use(express.json());
 initDB();
 
 app.get("/", (req: Request, res: Response) => {
-  res.send("Hello World!");
+  res.status(200).json({
+    success: true,
+    message: "This is root toute",
+    author: "Niamul Islam Lipu",
+  })
 });
 
 //Auth Route
@@ -28,5 +32,12 @@ app.use("/api/v1/vehicles", vehicleRouter);
 
 //Booking Route
 app.use("/api/v1/bookings", bookingRouter)
+
+app.use((req:Request,res:Response)=>{
+  res.status(404).json({
+    success:false,
+    message:`Route not found: ${req.method} ${req.originalUrl}`
+  })
+})
 
 export default app;
