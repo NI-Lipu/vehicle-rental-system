@@ -6,7 +6,7 @@ A **modular, scalable backend API** for managing vehicle rentals, customers, and
 
 🔗 GitHub Repo: [https://github.com/NI-Lipu/vehicle-rental-system](https://github.com/NI-Lipu/vehicle-rental-system)
 
-🔗 Live Deployment: []()
+🔗 Live Deployment: [https://vehicle-rental-system-bice-beta.vercel.app/](https://vehicle-rental-system-bice-beta.vercel.app/)
 
 ---
 
