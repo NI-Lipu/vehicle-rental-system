@@ -4,6 +4,7 @@ import { authRoutes } from "./modules/auth/auth.routes";
 import { userRouter } from "./modules/user/user.routes";
 import { vehicleRouter } from "./modules/vehicle/vehicle.routes";
 import { bookingRouter } from "./modules/booking/booking.route";
+import { endPointOverview } from "./end-point-overview";
 
 const app = express();
 
@@ -15,9 +16,7 @@ initDB();
 
 app.get("/", (req: Request, res: Response) => {
   res.status(200).json({
-    success: true,
-    message: "This is root toute",
-    author: "Niamul Islam Lipu",
+    endPointOverview
   })
 });
 
